@@ -36,7 +36,7 @@ html = html.replace("/*EXDATA*/{}", json.dumps(data, ensure_ascii=False)).replac
 (ROOT / "index.html").write_text(html)
 
 manifest = {
-    "name": "Gym Tracker", "short_name": "Gym Tracker", "start_url": "./", "scope": "./", "display": "standalone",
+    "name": "PlainGym", "short_name": "PlainGym", "start_url": "./", "scope": "./", "display": "standalone",
     "orientation": "portrait", "background_color": "#0a0a0b", "theme_color": "#0a0a0b",
     "icons": [
         {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},

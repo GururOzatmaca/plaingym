@@ -1,6 +1,6 @@
 {
-  "name": "Gym Tracker",
-  "short_name": "Gym Tracker",
+  "name": "PlainGym",
+  "short_name": "PlainGym",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

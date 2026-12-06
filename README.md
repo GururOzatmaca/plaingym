@@ -1,8 +1,8 @@
-# Gym Tracker
+# PlainGym
 
 A gym plan + tracker for people who go to the gym.
 
-Live demo: https://gym-tracker-theta-rouge.vercel.app
+Live demo: https://plaingym.vercel.app
 
 <p>
   <img src="docs/screenshots/plan.png" width="260" alt="Week plan with logged days and exercises">
