@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym Tracker">
+<title>Gym Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg:#0a0a0b;--panel:#131315;--panel2:#1a1a1d;--line:#26262b;--txt:#ecebe7;--dim:#8b8a86;--faint:#4a4a50;
+  --a:#ff5a1f;--b:#2f8cff;--ok:#3ecf8e;--paper:#f4f4f2;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);touch-action:pan-y;-webkit-text-size-adjust:100%}
+.covfig,.zbody{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 28px)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.top h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:40px;line-height:.9;letter-spacing:.5px}
+.top h1 span{color:var(--a)}
+.top h1 em{font-style:normal;color:var(--b)}
+.top p{font-size:12px;color:var(--dim);margin-top:6px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{color:var(--dim);font-weight:600;font-size:13px;padding:8px 12px;border-radius:7px}
+.seg button.on{background:var(--txt);color:var(--bg)}
+.wk{display:none;width:100%;margin-bottom:12px}
+.wk button{flex:1}
+.cov{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:14px}
+.covfig{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#141110;border-radius:12px;padding:14px 8px 8px}
+.covfig figure{display:flex;flex-direction:column;align-items:center;gap:6px}
+.covfig svg{width:100%;height:auto;max-height:340px;overflow:hidden}
+.exrow .mm svg{overflow:hidden}
+.covfig figcaption{font-size:9px;letter-spacing:2.4px;text-transform:uppercase;color:#6d645c}
+.covfig [data-t]{cursor:pointer}
+.covfig [data-r][data-t]:hover{filter:brightness(1.3)}
+.covfig [data-h]:hover{fill:rgba(255,255,255,.16)!important}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--txt);color:var(--bg);font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;white-space:nowrap;transform:translate(-50%,-150%);opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+details.acc{border-top:1px solid var(--line);margin-top:10px}
+details.acc>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 4px 4px;font-weight:600;font-size:14px;cursor:pointer}
+details.acc>summary::-webkit-details-marker{display:none}
+.chev{width:28px;height:28px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;transition:transform .25s}
+.chev svg{width:14px;height:14px}
+details.acc[open] .chev{transform:rotate(180deg)}
+.bars{display:grid;grid-template-columns:auto 1fr auto auto;gap:7px 10px;align-items:center;font-size:12.5px;padding:10px 4px 4px}
+.bars .n{color:#c9c8c3;white-space:nowrap}
+.bars .tr{height:8px;border-radius:5px;background:#222226;position:relative;overflow:hidden}
+.bars .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.bars .tr s{position:absolute;top:0;bottom:0;width:1px;background:#5a5a60}
+.bars .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;min-width:28px}
+.c{font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 6px;border-radius:5px;text-align:center}
+.c.lack{background:rgba(255,90,31,.15);color:#ff7a45}
+.c.low{background:rgba(224,176,64,.15);color:#e0b040}
+.c.good{background:rgba(62,207,142,.15);color:var(--ok)}
+.note{font-size:11.5px;color:var(--dim);line-height:1.5;padding:10px 4px 2px}
+.reset{margin-top:10px;font-size:12px;font-weight:600;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.sect{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:.6px;text-transform:uppercase;margin:4px 4px 10px}
+#days{display:flex;flex-direction:column;gap:10px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .2s}
+.day.today{border-color:#77767a}
+.band{position:relative;height:96px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.day.A .band{box-shadow:inset 0 3px 0 var(--a)}
+.day.B .band{box-shadow:inset 0 3px 0 var(--b)}
+.meta{position:absolute;left:14px;bottom:12px;right:70px}
+.dn{display:flex;align-items:center;gap:8px;font-family:Anton,Impact,sans-serif;font-size:30px;line-height:1;letter-spacing:.6px}
+.code{font-family:Inter,sans-serif;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;letter-spacing:.4px}
+.A .code{background:var(--a);color:#fff}
+.B .code{background:var(--b);color:#fff}
+.tdy{font-family:Inter,sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;background:var(--txt);color:var(--bg);padding:3px 7px;border-radius:6px}
+.fx{font-size:12.5px;color:#d6d5d0;margin-top:5px}
+.check{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;background:var(--ok);color:#04130b;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:6px 10px;border-radius:20px;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s}
+.check svg{width:12px;height:12px}
+.day.added .check{opacity:1;transform:scale(1)}
+.day.added{border-color:rgba(62,207,142,.55)}
+.arrow{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;background:rgba(20,20,22,.82);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.arrow svg{width:18px;height:18px;transition:transform .25s}
+.day.open .arrow svg{transform:rotate(180deg)}
+.exwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.day.open .exwrap{grid-template-rows:1fr}
+.exin{overflow:hidden}
+.exlist{display:flex;flex-direction:column;gap:8px;padding:10px}
+.exrow{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:left;width:100%}
+.exrow .mm{height:62px;border-radius:8px;background:#141110;display:flex;align-items:center;justify-content:center;padding:3px}
+.exrow .mm svg{height:100%;width:auto}
+.exrow b{display:block;font-size:13.5px;font-weight:600;line-height:1.25}
+.exrow small{display:block;font-size:11.5px;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums}
+.exrow .go{color:var(--faint);font-style:normal;font-size:20px}
+.rest{display:flex;align-items:center;gap:14px;padding:14px 16px;background:repeating-linear-gradient(135deg,#0f0f11 0 10px,#121214 10px 20px);border-style:dashed}
+.rest .dn{color:var(--faint);font-size:24px}
+.rest p{font-size:12px;color:var(--dim)}
+.zoom{position:fixed;inset:0;z-index:10;background:rgba(5,5,6,.94);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);opacity:0;pointer-events:none;transition:opacity .2s}
+.zoom.open{opacity:1;pointer-events:auto}
+.zbody{width:100%;max-width:480px;background:#141110;border:1px solid var(--line);border-radius:18px;padding:16px 12px 14px;transform:scale(.92);transition:transform .22s ease}
+.zoom.open .zbody{transform:scale(1)}
+.zbody{position:relative}
+.zx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center}
+.zx svg{width:14px;height:14px}
+.zbody h3{padding-right:40px;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:.5px;text-transform:uppercase;margin:0 4px 12px}
+.zfig{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.zfig figure{display:flex;flex-direction:column;align-items:center;gap:6px}
+.zfig svg{width:100%;height:auto;overflow:hidden}
+.zfig figcaption{font-size:9px;letter-spacing:2.4px;text-transform:uppercase;color:#6d645c}
+.zleg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 4px 0}
+.zleg span{display:flex;align-items:center;gap:6px;font-size:12px;color:#c9c8c3;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.zleg i{width:10px;height:10px;border-radius:50%}
+.zbody [data-t]{cursor:pointer}
+.zbody [data-h]:hover{fill:rgba(255,255,255,.16)!important}
+.exrow .mm{cursor:zoom-in}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1><span>PUSH</span> / <em>PULL</em></h1>
+      <p id="weeklbl"></p>
+    </div>
+    <div class="seg" id="mode"><button data-m="4">4 days</button><button data-m="3">3 days</button></div>
+  </header>
+  <div class="seg wk" id="week"></div>
+
+  <section class="cov">
+    <div class="covfig"><figure id="covfront"></figure><figure id="covback"></figure></div>
+    <details class="acc" id="info">
+      <summary><span>Coverage details</span><span class="chev">CHEV</span></summary>
+      <div class="bars" id="covbars"></div>
+      <p class="note">Weighted hard sets: main mover 1, helper 0.5, minor 0.25. Good 8+, Low 4-8, Lacking under 4. Clears itself every Monday.</p>
+      <button class="reset" id="reset">Clear this week</button>
+    </details>
+  </section>
+
+  <h2 class="sect">This week</h2>
+  <main id="days"></main>
+
+  </div>
+
+<div class="zoom" id="zoom"><div class="zbody" id="zbody"></div></div>
+<div id="tip"></div>
+
+<script>
+const EX = /*EXDATA*/{};
+const BODY = /*BODYDATA*/{};
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+document.querySelectorAll(".chev").forEach(c=>c.innerHTML=CHEV);
+
+const COMPOUND = new Set(["incline_db","pulldown","cs_row","bench","bb_row"]);
+const S = {
+  A1:{grp:"A",focus:"Push",type:"Volume",ex:["incline_db","pec_deck","cable_lat","oh_tri"]},
+  B1:{grp:"B",focus:"Pull",type:"Volume",ex:["pulldown","cs_row","rev_pec","cable_lat3","incline_curl","hammer"]},
+  A2:{grp:"A",focus:"Push",type:"Heavy",ex:["bench","db_lat","hl_fly","sa_oh_tri","skull"]},
+  B2:{grp:"B",focus:"Pull",type:"Heavy",ex:["bb_row","np_pulldown","one_arm_pd","cable_lat3","face_pull","preacher","shrug"]}
+};
+const LOOP = ["A1","B1","A2","B2"];
+const LABEL = {A1:"PUSH1",B1:"PULL1",A2:"PUSH2",B2:"PULL2"};
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+const MAP = {
+  incline_db:{pec_u:3,pec_m:2,pec_l:1,delt_f:3,tri_lat:2,tri_med:2,tri_long:1,serratus:1},
+  pec_deck:{pec_m:3,pec_u:2,pec_l:2,delt_f:1},
+  oh_tri:{tri_long:3,tri_lat:2,tri_med:2},
+  incline_curl:{biceps:3,brachialis:2,forearm:1},
+  pulldown:{lat_u:3,lat_l:3,teres:3,biceps:2,brachialis:2,traps_l:2,traps_m:1,delt_r:1,infra:1,forearm:1,tri_long:1},
+  cs_row:{traps_m:3,lat_u:2,lat_l:2,teres:2,delt_r:2,traps_l:1,infra:1,biceps:2,brachialis:1,forearm:1},
+  cable_lat:{delt_s:3,traps_u:1,delt_f:1,delt_r:1,infra:1},
+  rev_pec:{delt_r:3,traps_m:2,infra:2,teres:1,delt_s:1},
+  bench:{pec_u:3,pec_m:2,pec_l:1,delt_f:3,tri_lat:2,tri_med:2,tri_long:1},
+  skull:{tri_lat:3,tri_med:3,tri_long:2,forearm:1},
+  preacher:{biceps:3,brachialis:2,forearm:1},
+  bb_row:{traps_m:3,lat_u:2,lat_l:2,teres:2,delt_r:2,traps_l:1,infra:1,biceps:2,brachialis:1,forearm:1},
+  one_arm_pd:{lat_u:3,lat_l:3,teres:3,tri_long:2,pec_l:1,serratus:1},
+  db_lat:{delt_s:3,traps_u:1,delt_f:1,delt_r:1,infra:1},
+  face_pull:{delt_r:3,infra:3,traps_m:2,traps_u:1,teres:1,delt_s:1},
+  hammer:{brachialis:3,forearm:2,biceps:2},
+  hl_fly:{pec_l:3,pec_m:3,pec_u:1,delt_f:1},
+  sa_oh_tri:{tri_long:3,tri_lat:2,tri_med:2},
+  np_pulldown:{lat_u:3,lat_l:3,teres:3,biceps:2,brachialis:2,traps_l:1,traps_m:1,delt_r:1,infra:1,forearm:1,tri_long:1},
+  cable_lat2:{delt_s:3,traps_u:1,delt_f:1,delt_r:1,infra:1},
+  shrug:{traps_u:3,traps_m:1,forearm:1},
+  cable_lat3:{delt_s:3,traps_u:1,delt_f:1,delt_r:1,infra:1}
+};
+const NAMES = {pec_u:"Upper chest",pec_m:"Mid chest",pec_l:"Lower chest",delt_f:"Front delt",delt_s:"Side delt",delt_r:"Rear delt",traps_u:"Upper traps",traps_m:"Mid traps",traps_l:"Lower traps",lat_u:"Upper lats",lat_l:"Lower lats",teres:"Teres major",infra:"Rotator cuff",biceps:"Biceps",brachialis:"Brachialis",forearm:"Forearms",tri_long:"Triceps long",tri_lat:"Triceps lateral",tri_med:"Triceps medial",serratus:"Serratus",tri:"Triceps"};
+const MAIN = ["pec_u","pec_m","pec_l","delt_f","delt_s","delt_r","traps_u","traps_m","lat_u","lat_l","biceps","tri","forearm"];
+const UNTRAINED = "#4d403a";
+const LV = [UNTRAINED,"#5c1418","#a8121c","#e3121f"];
+const W = {3:1, 2:0.5, 1:0.25};
+
+function paintTarget(el, fill){
+  const t = el.tagName.toLowerCase()==="g" ? el.querySelectorAll("path,polygon,ellipse,circle,rect") : [el];
+  t.forEach(p=>p.style.setProperty("fill", fill, "important"));
+  if (el.dataset.b){ el.setAttribute("stroke", fill); el.setAttribute("stroke-width", "2.5"); }
+}
+function bodySvg(view, fillFn, labelFn, seamFn){
+  const tpl = document.createElement("template");
+  tpl.innerHTML = BODY[view].svg;
+  const svg = tpl.content.firstElementChild, byName = {};
+  svg.querySelectorAll("[data-sr]").forEach(el=>el.remove());
+  svg.querySelectorAll("[data-r]").forEach(el=>{
+    const keys = el.dataset.r.split(" ");
+    byName[el.dataset.n] = keys;
+    paintTarget(el, fillFn(keys));
+    if (labelFn) el.setAttribute("data-t", labelFn(el.dataset.n, keys));
+  });
+  if (labelFn) svg.querySelectorAll("[data-h]").forEach(el=>{ const k = byName[el.dataset.h]; if (k) el.setAttribute("data-t", labelFn(el.dataset.h, k)); });
+  return svg.outerHTML;
+}
+const lvl = (keys, m) => Math.max(0, ...keys.map(x=>m[x]||0));
+function svgView(k, view){ const m = MAP[k]||{}; return bodySvg(view, keys=>LV[lvl(keys,m)], null, keys=>lvl(keys,m)>0); }
+function primaryView(k){
+  const m = MAP[k]||{};
+  const sum = v => BODY[v].keys.reduce((s,x)=>s+(m[x]||0),0);
+  return sum("back") > sum("front") ? "back" : "front";
+}
+
+function pad(n){ return String(n).padStart(2,"0"); }
+function mondayOf(d){ const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); t.setDate(t.getDate() - (t.getDay()+6)%7); return t; }
+function keyOf(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function weeksBetween(a, b){ return Math.round((mondayOf(b) - mondayOf(a)) / 604800000); }
+
+const st = {mode: localStorage.getItem("up.mode") || "4", done: [], open: new Set(), week: keyOf(mondayOf(new Date()))};
+function loadLog(){
+  st.week = keyOf(mondayOf(new Date()));
+  let log = null;
+  try { log = JSON.parse(localStorage.getItem("up.log") || "null"); } catch(e) {}
+  st.done = log && log.week === st.week && log.mode === st.mode ? log.done : [];
+  saveLog();
+}
+function saveLog(){ localStorage.setItem("up.log", JSON.stringify({week: st.week, mode: st.mode, done: st.done})); }
+function loopWeek(){
+  let a = null;
+  try { a = JSON.parse(localStorage.getItem("up.loop") || "null"); } catch(e) {}
+  if (!a) return 0;
+  const [y,m,d] = a.anchor.split("-").map(Number);
+  return (((a.index + weeksBetween(new Date(y,m-1,d), new Date())) % 4) + 4) % 4;
+}
+function setLoopWeek(i){ localStorage.setItem("up.loop", JSON.stringify({anchor: st.week, index: i})); }
+
+function plan(){
+  if (st.mode === "4") return ["A1","B1",null,"A2","B2",null,null];
+  const w = loopWeek(), s = i => LOOP[(3*w+i)%4];
+  return [s(0),null,s(1),null,s(2),null,null];
+}
+function sets(k){ return +EX[k].sets.split("x")[0]; }
+
+function coverage(){
+  const v = {}, p = plan();
+  for (const i of st.done) { const c = p[i]; if (!c) continue; for (const k of S[c].ex) for (const [r,l] of Object.entries(MAP[k])) v[r] = (v[r]||0) + sets(k)*W[l]; }
+  return v;
+}
+function ramp(x){ return x <= 0 ? UNTRAINED : x < 4 ? LV[1] : x < 8 ? LV[2] : LV[3]; }
+function status(x){ return x >= 8 ? ["good","Good"] : x >= 4 ? ["low","Low"] : ["lack","Lacking"]; }
+
+function renderCov(){
+  const v = coverage();
+  const fill = keys => ramp(lvl(keys, v));
+  v.tri = Math.max(v.tri_long||0, v.tri_lat||0, v.tri_med||0);
+  const label = name => name;
+  const seam = keys => lvl(keys, v) > 0;
+  document.getElementById("covfront").innerHTML = bodySvg("front", fill, label, seam) + "<figcaption>Front</figcaption>";
+  document.getElementById("covback").innerHTML = bodySvg("back", fill, label, seam) + "<figcaption>Back</figcaption>";
+  document.getElementById("covbars").innerHTML = MAIN.map(k=>{
+    const x = v[k]||0, [c,t] = status(x);
+    return `<span class="n">${NAMES[k]}</span><span class="tr"><i style="width:${Math.min(100,x/12*100)}%;background:${ramp(Math.max(x,0.5))}"></i><s style="left:${8/12*100}%"></s></span><span class="v">${x.toFixed(1)}</span><span class="c ${c}">${t}</span>`;
+  }).join("");
+}
+
+function render(){
+  document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on", b.dataset.m===st.mode));
+  const wk = document.getElementById("week");
+  wk.style.display = st.mode==="3" ? "flex" : "none";
+  const lw = loopWeek();
+  wk.innerHTML = [0,1,2,3].map(i=>`<button data-w="${i}" class="${i===lw?"on":""}">Loop wk ${i+1}</button>`).join("");
+  const mon = mondayOf(new Date());
+  document.getElementById("weeklbl").textContent = `Week of ${mon.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`;
+  const today = (new Date().getDay()+6)%7, p = plan();
+  document.getElementById("days").innerHTML = p.map((code,i)=>{
+    const td = i===today ? `<span class="tdy">Today</span>` : "";
+    if (!code) return `<article class="day rest${i===today?" today":""}"><div class="dn">${DAYS[i]}</div><p>Rest day</p></article>`;
+    const s = S[code], total = s.ex.reduce((a,k)=>a+sets(k),0);
+    const cls = `day ${s.grp}${i===today?" today":""}${st.done.includes(i)?" added":""}${st.open.has(i)?" open":""}`;
+    return `<article class="${cls}" data-i="${i}">
+      <div class="band">
+        <div class="check">${TICK}Logged</div>
+        <div class="meta"><div class="dn">${DAYS[i]} <span class="code">${LABEL[code]}</span>${td}</div><div class="fx">${s.type} · ${total} sets</div></div>
+        <button class="arrow" aria-label="Show exercises">${CHEV}</button>
+      </div>
+      <div class="exwrap"><div class="exin"><div class="exlist">
+        ${s.ex.map((k,j)=>{ const e = EX[k]; return `<button class="exrow" data-s="${code}" data-j="${j}">
+          <span class="mm">${svgView(k, primaryView(k))}</span>
+          <span><b>${e.name}</b><small>${e.sets} · RIR ${e.rir}</small></span>
+        </button>`; }).join("")}
+      </div></div></div>
+    </article>`;
+  }).join("");
+  renderCov();
+}
+
+document.getElementById("days").addEventListener("click", e=>{
+  const card = e.target.closest(".day[data-i]"); if (!card) return;
+  const i = +card.dataset.i;
+  if (e.target.closest(".arrow")) { st.open.has(i) ? st.open.delete(i) : st.open.add(i); card.classList.toggle("open"); return; }
+  const row = e.target.closest(".exrow");
+  if (row) { const k = S[row.dataset.s].ex[+row.dataset.j]; zoomBody(k); return; }
+  if (e.target.closest(".band")) {
+    st.done = st.done.includes(i) ? st.done.filter(x=>x!==i) : st.done.concat(i);
+    saveLog(); card.classList.toggle("added", st.done.includes(i)); renderCov();
+  }
+});
+document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{ if (st.mode===b.dataset.m) return; st.mode=b.dataset.m; localStorage.setItem("up.mode",st.mode); st.done=[]; saveLog(); render(); });
+document.getElementById("week").addEventListener("click", e=>{ const b = e.target.closest("button[data-w]"); if (!b) return; setLoopWeek(+b.dataset.w); st.done=[]; saveLog(); render(); });
+document.getElementById("reset").onclick = ()=>{ st.done=[]; saveLog(); render(); };
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && keyOf(mondayOf(new Date()))!==st.week) { loadLog(); render(); } });
+
+const Z = document.getElementById("zoom");
+const ZB = document.getElementById("zbody");
+const ROLE = ["Not used","Minor","Helper","Main"];
+function openZoom(){ Z.classList.add("open"); document.body.style.overflow = "hidden"; }
+function zoomBody(k){
+  const m = MAP[k]||{};
+  const fill = keys=>LV[lvl(keys,m)], label = name=>name;
+  ZB.innerHTML = `<button class="zx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>${EX[k].name}</h3><div class="zfig"><figure>${bodySvg("front", fill, label)}<figcaption>Front</figcaption></figure><figure>${bodySvg("back", fill, label)}<figcaption>Back</figcaption></figure></div><div class="zleg">${[3,2,1].map(l=>`<span><i style="background:${LV[l]}"></i>${ROLE[l]}</span>`).join("")}</div>`;
+  openZoom();
+}
+Z.onclick = e => { if (e && e.target.closest && e.target.closest(".zbody") && !e.target.closest(".zx")) return; Z.classList.remove("open"); document.body.style.overflow = ""; TIP.classList.remove("on"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") Z.onclick(); });
+
+const TIP = document.getElementById("tip");
+function showTip(e){
+  const t = e.target.closest && e.target.closest(".covfig [data-t], .zbody [data-t]");
+  if (!t){ TIP.classList.remove("on"); return; }
+  TIP.textContent = t.dataset.t;
+  const w = TIP.offsetWidth/2 + 8, x = Math.min(innerWidth - w, Math.max(w, e.clientX));
+  TIP.style.left = x+"px"; TIP.style.top = e.clientY+"px"; TIP.classList.add("on");
+}
+document.addEventListener("pointermove", e=>{ if (e.pointerType === "mouse") showTip(e); });
+document.addEventListener("pointerdown", showTip);
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t, e=>e.preventDefault(), {passive:false}));document.addEventListener("scroll", ()=>TIP.classList.remove("on"), {passive:true});
+
+loadLog();
+render();
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

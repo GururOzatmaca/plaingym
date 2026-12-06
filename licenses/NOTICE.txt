@@ -1,0 +1,7 @@
+Human Muscle Anatomy (@lucawahlen/human-muscle)
+Copyright (c) 2025 Luca Wahlen
+https://github.com/LucaWahlen/human-muscle-anatomy
+Licensed under the MIT License (see human-muscle-LICENSE.txt).
+Modified: recoloured, chest/traps/lats split into bands, biceps and triceps redrawn, elbow and leg details simplified.
+
+Fonts: Anton and Inter via Fontsource (SIL Open Font License 1.1; see anton-OFL.txt and inter-OFL.txt).
